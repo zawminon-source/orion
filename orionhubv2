@@ -1,0 +1,61 @@
+-- =========================
+-- OPEN BUTTON
+-- =========================
+
+local UserInputService = game:GetService("UserInputService")
+
+local OpenGui = Instance.new("ScreenGui")
+OpenGui.Name = "OrionOpenButton"
+OpenGui.ResetOnSpawn = false
+OpenGui.Parent = PlayerGui
+
+local OpenButton = Instance.new("ImageButton")
+OpenButton.Name = "OpenButton"
+OpenButton.Size = UDim2.fromOffset(55, 55)
+OpenButton.Position = UDim2.new(0, 20, 0.5, -27)
+OpenButton.BackgroundTransparency = 0
+OpenButton.Image = "rbxassetid://131850012741213"
+OpenButton.Parent = OpenGui
+
+-- ขอบโค้ง
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 14)
+Corner.Parent = OpenButton
+
+-- ลากได้
+local dragging = false
+local dragStart
+local startPos
+
+OpenButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPos = OpenButton.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+
+        local delta = input.Position - dragStart
+
+        OpenButton.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
